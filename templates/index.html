@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Skin Care Analysis Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #e5e7eb;
+            --chat-bg: #ffffff;
+            --header-bg: #1f2933;
+            --user-msg: #2563eb;
+            --bot-msg: #e5e7eb;
+            --text-color: #111827;
+        }
+
+        body.dark {
+            --bg-main: #111827;
+            --chat-bg: #1f2937;
+            --header-bg: #020617;
+            --user-msg: #3b82f6;
+            --bot-msg: #374151;
+            --text-color: #f9fafb;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: background 0.3s;
+        }
+
+        .chat-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            background: var(--chat-bg);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;          
+            overflow: visible;
+        }
+
+        .chat-header {
+            background: var(--header-bg);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+            font-size: 14px;
+            background: #374151;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: var(--chat-bg);
+        }
+
+        .message {
+            margin-bottom: 12px;
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--text-color);
+        }
+
+        .user {
+            background: var(--user-msg);
+            color: white;
+            margin-left: auto;
+        }
+
+        .bot {
+            background: var(--bot-msg);
+            margin-right: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #9ca3af;
+            background: var(--chat-bg);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #9ca3af;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input button {
+            margin-left: 8px;
+            padding: 10px 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Dropdown */
+        .suggestions {
+           position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 70px;              /* below chat body, above input */
+            background: var(--chat-bg);
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            display: none;
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 1000;
+        }   
+        .suggestions div {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-color);
+        }
+
+        .suggestions div:hover {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-wrapper">
+    <div class="chat-wrapper">
+
+    <div class="chat-header">🧴 Skin Care Chatbot</div>
+
+    <div class="chat-body" id="chatBody"></div>
+
+    <div class="chat-input">
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Search ingredient..."
+            oninput="showSuggestions()"
+        />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <!-- ✅ DROPDOWN HERE -->
+    <div class="suggestions" id="suggestions"></div>
+
+</div>
+
+        <div class="suggestions" id="suggestions"></div>
+
+    </div>
+
+<script>
+    const ingredients = [
+        "Hyaluronic Acid", "Niacinamide", "Vitamin C",
+        "Salicylic Acid", "Retinol", "Glycolic Acid",
+        "Ceramides", "Panthenol", "Zinc Oxide",
+        "Titanium Dioxide", "Azelaic Acid", "Alpha Arbutin"
+    ];
+
+    const chatBody = document.getElementById("chatBody");
+    const userInput = document.getElementById("userInput");
+    const suggestionsBox = document.getElementById("suggestions");
+
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark");
+    }
+
+    function addMessage(text, sender) {
+        const msg = document.createElement("div");
+        msg.classList.add("message", sender);
+        msg.innerText = text;
+        chatBody.appendChild(msg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function showSuggestions() {
+        const value = userInput.value.toLowerCase();
+        suggestionsBox.innerHTML = "";
+        if (!value) {
+            suggestionsBox.style.display = "none";
+            return;
+        }
+
+        const matches = ingredients.filter(i => i.toLowerCase().includes(value));
+        if (matches.length === 0) {
+            suggestionsBox.style.display = "none";
+            return;
+        }
+
+        matches.forEach(item => {
+            const div = document.createElement("div");
+            div.innerText = item;
+            div.onclick = () => {
+                userInput.value = item;
+                suggestionsBox.style.display = "none";
+            };
+            suggestionsBox.appendChild(div);
+        });
+
+        suggestionsBox.style.display = "block";
+    }
+
+    async function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        suggestionsBox.style.display = "none";
+        addMessage(text, "user");
+        userInput.value = "";
+
+        try {
+            const response = await fetch("/api/analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+
+            const data = await response.json();
+            addMessage(data.message, "bot");
+            if (data.guidance) addMessage("Guidance: " + data.guidance, "bot");
+
+        } catch {
+            addMessage("Server connection failed.", "bot");
+        }
+    }
+
+    userInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") sendMessage();
+    });
+</script>
+
+</body>
+</html>
